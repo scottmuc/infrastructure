@@ -19,10 +19,15 @@ vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
 vim.opt.mouse = 'a'
 vim.opt.clipboard = 'unnamedplus'
 
+-- near top of file (nvim-tree recommends disabling netrw)
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+
 vim.pack.add({
   { src = 'https://github.com/folke/which-key.nvim', },
   { src = 'https://github.com/neovim/nvim-lspconfig', },
   { src = 'https://github.com/nvim-mini/mini.nvim', },
+  { src = 'https://github.com/nvim-tree/nvim-tree.lua', },
   { src = 'https://github.com/scottmckendry/cyberdream.nvim', },
 })
 
@@ -66,11 +71,31 @@ require('mini.diff').setup {}
 require('mini.files').setup {}
 require('mini.pick').setup {}
 
-local minifiles_toggle = function(...)
-  if not MiniFiles.close() then MiniFiles.open(...) end
-end
+-- icons: nvim-tree uses nvim-web-devicons; mini.icons can stand in for it
+require('mini.icons').setup {}
+require('mini.icons').mock_nvim_web_devicons()
+--
+-- local minifiles_toggle = function(...)
+--   if not MiniFiles.close() then MiniFiles.open(...) end
+-- end
+--
+-- vim.keymap.set('n', '\\', minifiles_toggle)
 
-vim.keymap.set('n', '\\', minifiles_toggle)
+
+require('nvim-tree').setup {
+  view = { width = 30 },
+  renderer = {
+    group_empty = true,
+    indent_markers = { enable = true },
+  },
+  update_focused_file = { enable = true },
+  filters = { dotfiles = false },
+}
+
+
+vim.keymap.set('n', '\\', '<cmd>NvimTreeToggle<CR>', { desc = 'Toggle file tree' })
+vim.keymap.set('n', '<leader>e', '<cmd>NvimTreeFindFile<CR>', { desc = 'Reveal current file in tree' })
+
 
 vim.keymap.set('n', '<leader>sf', function()
   require('mini.pick').builtin.files()
