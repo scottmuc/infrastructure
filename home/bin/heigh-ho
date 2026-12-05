@@ -13,10 +13,10 @@ else
   pass-cli login
 fi
 
-if ssh-add -l | grep 20240609.keys; then
-  echo "ssh 20240609.keys already loaded"
+if ssh-add -l | grep 20261205.sshkeys; then
+  echo "ssh 20261205.sshkeys already loaded"
 else
-  ssh-pp-agent load -n 20240609.keys \
+  ssh-pp-agent load -n 20261205.sshkeys \
     -p "ssh key passphrase" \
     -t 9
 fi

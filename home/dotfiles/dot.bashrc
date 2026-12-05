@@ -6,7 +6,7 @@ export PATH="$HOME/.local/bin:$PATH"
 # https://github.com/NixOS/nixpkgs/issues/121694#issuecomment-2159420924
 alias apparmor_nix="echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns"
 alias ls="ls --color=always"
-alias keys="ssh-pp-agent load -n 20240609.keys -p \"ssh key passphrase\" -t 4"
+alias keys="ssh-pp-agent load -n 20261205.sshkeys -p \"ssh key passphrase\" -t 4"
 alias nvimo="NVIM_APPNAME=nvim_old_config nvim"
 
 PS1='\w \$ '

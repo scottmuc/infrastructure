@@ -201,7 +201,7 @@
                 apparmor_nix = "echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns";
 
                 ls = "ls --color=always";
-                keys = "ssh-pp-agent load -n 20240609.keys -p \"ssh key passphrase\" -t 4";
+                keys = "ssh-pp-agent load -n 20261205.sshkeys -p \"ssh key passphrase\" -t 4";
                 vim = "echo woopsy, you probably meant nvim, right?";
               };
 
