@@ -1,7 +1,8 @@
-# Scott's windows and linux key
-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPAggNi+6qcsSUYHVDLMd5EPJIgqM4gbbJNxhkjxOu0T
+# Scott's windows key
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOYVBkcUfbjEFDkIv6quV7jJm7PZpKTjwSX0EdyvxVlS
 # Scott's MO keys
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG9STTaoYlOrTD6PMSW6O3VRw27uWIhonTUgrP98IWiK
 # concourse (private key is storted in vault)
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMMksb7RkU9faBP+XoTHyApBO+cQryChVAPBnpTjufgo concourse
+# Sat Dec  5 08:50:40 PM CET 2026
+ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBO6JSnbBChBRMBOp9PGsXb/cBj4sCpyx9E2VX13M5/LwR2CnWFSLBF/ngVTn3rBRkh23mJYlJfdJzJDgnyYFYEBGT3LUNfY4l2ekncXm2V/cVR6S/p5DvQPi0MpQ/bn50A== 20261205.sshkeys
