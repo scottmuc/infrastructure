@@ -10,6 +10,7 @@
         user: "{{ item }}"
         state: present
         key: "{{ lookup('file', '../authorized_keys') }}"
+        exclusive: true
       loop: "{{ users_to_propagate_authorized_keys_to }}"
 
 # vim: ft=yaml.ansible
