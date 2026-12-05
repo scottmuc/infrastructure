@@ -11,44 +11,85 @@ main() {
   local private_key
   local public_key
   local temp_dir
-  local github_token
   local key_type
+  local extra_options
+  local publish_to_github
+  local generate_passphrase
+
   secret_title="${1:-}"
 
   if [[ -z "${secret_title}" || "${secret_title}" = "-h" ]]; then
     print_usage_and_exit
   fi
 
-  ssh_key_passphrase="$(xkcd-password-generator)"
   temp_dir=$(mktemp -d -t tmp.XXXXXXXXXX)
   # we want to the value of temp_dir
   # shellcheck disable=SC2064
   trap "cleanup ${temp_dir}" EXIT
 
   key_type="$(cat <<EOF | gum choose
-ed25519
+ecdsa
 mldsa44-ed25519
 EOF
 )"
 
+  generate_passphrase=$(gum confirm "Protect key with a passphrase?")
 
-  ssh-keygen -t "${key_type}" -C "${secret_title}" -f "${temp_dir}/id_${key_type}" -N "${ssh_key_passphrase}"
+  # I was struggling with text concatenation. Claude pointed me to bash
+  # arrays, and I think I'm sold. I didn't realize it was this straightforward.
+  extra_options=()
+  publish_to_github=false
+
+  if [[ "${key_type}" == "ecdsa" ]]; then
+    extra_options+=(-b 384)
+    publish_to_github=true
+  fi
+
+  if ${generate_passphrase}; then
+    ssh_key_passphrase="$(xkcd-password-generator)"
+    extra_options+=(-N "${ssh_key_passphrase}")
+  else
+    extra_options+=(-N "")
+  fi
+
+  ssh-keygen "${extra_options[@]}" -t "${key_type}" -C "${secret_title}" -f "${temp_dir}/id_${key_type}"
   private_key=$(jq -n --arg key "$(cat "${temp_dir}/id_${key_type}")" '{ test: $key }' | jq .test | tr  -d '"')
   public_key=$(cat "${temp_dir}/id_${key_type}.pub")
 
-  if [[ "${key_type}" == "ed25519" ]]; then
+  if ${publish_to_github}; then
+    post_public_key_to_github "${secret_title}" "${public_key}"
+  fi
+
+  update_infra_authorized_keys_file "${public_key}"
+  create_proton_pass_secret "${secret_title}" "${ssh_key_passphrase}" "${private_key}"
+}
+
+update_infra_authorized_keys_file() {
+  local public_key
+  public_key="${1:?Empty public key argument}"
+
+  echo "# $(date)
+${public_key}" >> ~/workspace/infrastructure/devices/authorized_keys
+}
+
+post_public_key_to_github() {
+    local title public_key github_token
+    title="${1:?Empty title argument}"
+    public_key="${2:?Empty public key argument}"
+
     github_token="$(pass-cli item view pass://Automation/github-ssh-key-rotator/token)"
 
     curl https://api.github.com/user/keys \
       -X POST \
       -H "Authorization: token ${github_token}" \
-      -d "{ \"title\": \"${secret_title}\", \"key\": \"${public_key}\" }"
-  else
-    echo "Key type ${key_type} is not supported by GitHub"
-  fi
+      -d "{ \"title\": \"${title}\", \"key\": \"${public_key}\" }"
+}
 
-  echo "# $(date)
-${public_key}" >> ~/workspace/infrastructure/devices/authorized_keys
+create_proton_pass_secret() {
+  local secret_title ssh_key_passphrase private_key
+  secret_title="${1:?Empty title argument}"
+  ssh_key_passphrase="${2:?Empty ssh key passphrase}"
+  private_key="${3:?Empty public key argument}"
 
   pass-cli item create note \
     --vault-name "Automation" \
@@ -75,9 +116,9 @@ print_usage_and_exit() {
   cat <<HELP
 usage: $0 <name of credential>
 
-  - ed25519 | mldsa44-ed25519         key protected with a passphrase
-  - Public key reference in GitHub (if ed25519 is selected)
-  - The public key added to infrastructure/devices/authorized_keys
+  - Creates an ecdsa or mldsa44-ed25519 key protected with a passphrase if desired
+  - Uploads the public key to GitHub (if ecdsa is selected)
+  - Appends the public key to ~/workspace/infrastructure/devices/authorized_keys
 
 The private key, and the passphrase will be stored in a Proton Pass
 "Secure Note" with the name provided.
