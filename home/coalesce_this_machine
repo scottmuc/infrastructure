@@ -16,6 +16,7 @@ main() {
   install_determinate_nix
   install_and_setup_home_manager
   # install_all_things_docker
+  ensure_latest_openssh
 }
 
 is_macos() {
@@ -130,6 +131,29 @@ EOF
   # sudo update-alternatives --set iptables /usr/sbin/iptables-legacy
   # https://docs.docker.com/engine/install/linux-postinstall
   sudo usermod -a -G docker "$(whoami)"
+}
+
+# OpenSSH versions < 10.6 don't support modern post-quantum secure keys
+ensure_latest_openssh() {
+  # This is some interesting suggestions I got from Claude. I sort of like it as it
+  # reminds me that bash has some built in matching.
+  local ssh_version major minor
+
+  ssh_version="$(ssh -V 2>&1)"
+
+  # Looks like: OpenSSH_10.0p2 Debian-7+deb13u4, OpenSSL 3.5.10 1 Dec 2026
+  # in my Debian WSL instance and would imagine this would look similar on my
+  # Debian server and Rapsian server. Ignoring FreeBSD for now.
+  [[ "${ssh_version}" =~ OpenSSH_([0-9]+)\.([0-9]+) ]]
+  major="$((10#${BASH_REMATCH[1]}))"
+  minor="$((10#${BASH_REMATCH[2]}))"
+
+  if ((major > 10 || (major == 10 && minor >= 6))) then
+    echo "OpenSSH up-to-date (enough): ${ssh_version}"
+    return
+  fi
+
+  sudo apt install -y -t trixie-backports openssh-client
 }
 
 
