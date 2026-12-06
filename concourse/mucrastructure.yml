@@ -9,6 +9,21 @@ resources:
     git_crypt_key: ((infrastructure_git_crypt_key))
 
 
+# I want to trigger a rebuild of the ci-image if I make any changes
+# to the nix configuration or the pipeline definition.
+- name: infrastructure-ci-base
+  type: git
+  icon: github
+  source:
+    uri: git@git.scottmuc.com:infrastructure.git
+    branch: main
+    private_key: ((concourse_private_key))
+    git_crypt_key: ((infrastructure_git_crypt_key))
+    paths:
+      - flake.*
+      - concourse/mucrastructure.yml
+
+
 - name: bootstrapped-skopeo
   type: registry-image
   icon: docker
@@ -167,7 +182,11 @@ jobs:
   public: true
 
   plan:
+    # I want to trigger a rebuild of the ci-image if I make any changes
+    # to the nix configuration or the pipeline definition.
   - get: infrastructure
+    trigger: true
+    resource: infrastructure-ci-base
   - get: bootstrapped-skopeo
   - get: cachix-flakes
     passed: [vendor-registry-images]
