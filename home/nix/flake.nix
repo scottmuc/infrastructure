@@ -6,7 +6,10 @@
     # As opposed to nix-channels, I can specify an arbitrary number of named
     # nixpkgs references depending on my needs. Unsure if nixos-unstable is
     # the branch I want to follow at the moment.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    #
+    # As of nixos-26.11, I've switched to the tarball download over git
+    # Ref: https://nixos.org/manual/nixpkgs/stable/release-notes#sec-nixpkgs-release-26.11-highlights
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
 
     # Here is how I input my home-manager version and instruct home-manager to
     # use the same nixpkgs input as this flake. I'm unsure if this is a good

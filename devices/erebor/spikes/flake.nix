@@ -2,7 +2,7 @@
   description = "Flake for vagrant based FreeBSD testing";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
   };
 
   outputs =
