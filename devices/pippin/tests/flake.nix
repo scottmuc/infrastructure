@@ -3,7 +3,7 @@
   description = "Cucumber-js tests with Playwright";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
   };
 
   outputs =
@@ -16,7 +16,7 @@
         name = "navidrome-node-modules";
         src = ./.; # must contain package.json and package-lock.json
         # use nixpkgs.lib.fakeHash; when updating package-lock.json
-        npmDepsHash = "sha256-9lL1AiEx5RbSZGjdp00GVRNVviTQ9nkrctFnDQ0mSjk=";
+        npmDepsHash = "sha256-ODPoNYsOizqg/9tY5zzaVTLYRR0cgadf4YCWzBoEijc=";
         dontBuild = true; # skip `npm run build`
         installPhase = ''
           mkdir -p $out
